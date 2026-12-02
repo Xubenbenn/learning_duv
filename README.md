@@ -55,6 +55,30 @@ visualize_duv.py  # 命令行入口
 
 新增组件：在 `layout.py` 的 `build_scene()` 里追加一个 `Part(...)`，用 `geometry` 里的形状函数生成面，并选一个分组即可。
 
+## 曝光与量测误差可视化（演示）
+
+只关注掩模台、物镜、工件台、硅片这一段光路，把各类误差统一换算到硅片面，再用最合适的视图分别观察。数据来自一个简化的正向仿真模型，**数值仅作示意**。
+
+```bash
+python error_demos.py                  # 生成全部演示图到 docs/errors/
+python error_demos.py --only stage     # 只生成某一个
+python error_demos.py --show           # 交互窗口；误差预算图带滑块
+```
+
+| 演示 | 视图 | 用来看什么 |
+|---|---|---|
+| 1 `stage` | 时域曲线 + 频谱 | 工件台/掩模台伺服误差、同步误差 `ws − rs/4`，及其 MA（→套刻）与 MSD（→模糊） |
+| 2 `overlay` | 套刻矢量图 + 分解 | 片间线性分量、场内指纹（物镜畸变、扫描 MA）、残差 |
+| 3 `focus` | 高度图 + 直方图 | 硅片形貌、调平后剩余、调平测量误差、场曲合成的离焦 |
+| 4 `alignment` | 标记截面 + 矢量图 | 标记不对称 → 对准偏移 → 被模型误判为硅片放大 |
+| 5 `budget` | 误差预算条形图 | 各误差源占比，RSS 合成与直接相加的差别 |
+| 6 `schematic` | 放大形变侧视图 | 倒像 + 4 倍缩小下，掩模/物镜/工件台误差如何合成为套刻与离焦 |
+
+![MA/MSD](docs/errors/1_stage_sync.png)
+![套刻分解](docs/errors/2_overlay_map.png)
+
+代码在 `duverr/`，每个演示一个文件，`simulate()` 生成数据、`plot()` 画图；`simulate()` 支持传入 `gains` 等参数来调整各误差源的大小。
+
 ### 后续可以做
 
 - 换用 plotly / pyvista，获得更流畅的交互和更好的遮挡效果
